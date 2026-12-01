@@ -5,6 +5,7 @@ Componente de barra lateral para selección de agente y parámetros.
 
 import streamlit as st
 from core.agent_manager import AgentManager
+from ui.components.workflow_modal import render_workflow
 
 
 class SidebarComponent:
@@ -19,6 +20,12 @@ class SidebarComponent:
         st.sidebar.caption(f"👤 Usuario: **{user}**")
         if st.sidebar.button("🚪 Cerrar Sesión", use_container_width=True):
             authenticator.logout()
+
+        st.sidebar.markdown("---")
+
+        # Botón para visualizar el flujo de trabajo del ecosistema (disponible siempre)
+        if st.sidebar.button("🧭 Ver Flujo de Trabajo", use_container_width=True, type="secondary"):
+            render_workflow()
 
         st.sidebar.markdown("---")
 

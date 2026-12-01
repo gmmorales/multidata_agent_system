@@ -1,5 +1,5 @@
 # Framework UI
-streamlit>=1.41.0
+streamlit>=1.61.0
 
 # SDK Oficial de Google Gemini (v1.0+)
 google-genai>=1.0.0
