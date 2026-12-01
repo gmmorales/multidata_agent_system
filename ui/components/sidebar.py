@@ -39,17 +39,19 @@ class SidebarComponent:
         st.sidebar.markdown("---")
 
         # 2. Carga opcional de datasets
-        uploaded_file = st.sidebar.file_uploader(
-            "Subir dataset",
-            type=["csv", "json", "txt", "xlsx", "xls", "parquet"],
-            help="El archivo se adjunta al siguiente mensaje enviado al agente.",
-            key=f"dataset_{selected_agent_id}",
-        )
-
-        if uploaded_file is not None:
-            st.sidebar.caption(
-                f"📎 {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)"
+        uploaded_file = None
+        if active_agent.id in {"inspector", "wrangler", "explorer"}:
+            uploaded_file = st.sidebar.file_uploader(
+                "Subir dataset",
+                type=["csv", "json", "txt", "xlsx", "xls", "parquet"],
+                help="El archivo se adjunta al siguiente mensaje enviado al agente.",
+                key=f"dataset_{selected_agent_id}",
             )
+
+            if uploaded_file is not None:
+                st.sidebar.caption(
+                    f"📎 {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)"
+                )
 
         st.sidebar.markdown("---")
 
