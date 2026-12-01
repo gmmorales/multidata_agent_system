@@ -7,3 +7,8 @@ google-genai>=1.0.0
 # Gestión de archivos de configuración y variables de entorno
 pyyaml>=6.0.1
 python-dotenv>=1.0.1
+
+# Lectura y análisis de archivos de datos
+pandas>=2.2.0
+openpyxl>=3.1.0
+pyarrow>=17.0.0

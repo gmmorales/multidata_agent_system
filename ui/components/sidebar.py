@@ -38,7 +38,22 @@ class SidebarComponent:
 
         st.sidebar.markdown("---")
 
-        # 2. Parámetros específicos para la ejecución
+        # 2. Carga opcional de datasets
+        uploaded_file = st.sidebar.file_uploader(
+            "Subir dataset",
+            type=["csv", "json", "txt", "xlsx", "xls", "parquet"],
+            help="El archivo se adjunta al siguiente mensaje enviado al agente.",
+            key=f"dataset_{selected_agent_id}",
+        )
+
+        if uploaded_file is not None:
+            st.sidebar.caption(
+                f"📎 {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)"
+            )
+
+        st.sidebar.markdown("---")
+
+        # 3. Parámetros específicos para la ejecución
         so_selected = "Windows"
         customer_input = ""
         operator_input = ""
@@ -53,6 +68,7 @@ class SidebarComponent:
 
         return {
             "active_agent": active_agent,
+            "uploaded_file": uploaded_file,
             "so_selected": so_selected,
             "customer_input": customer_input,
             "operator_input": operator_input,
