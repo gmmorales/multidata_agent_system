@@ -107,7 +107,7 @@ class DashboardPage:
                 if msg["role"] == "assistant":
                     bloques = OutputParser.parse_markdown_blocks(msg["content"])
                     if len(bloques) >= 3:
-                        TabsRenderer.render_scaffold_output(bloques, sidebar_data["so_selected"])
+                        TabsRenderer.render_agent_output(active_agent.id, bloques, sidebar_data["so_selected"])
                     else:
                         st.markdown(msg["content"])
                 else:
