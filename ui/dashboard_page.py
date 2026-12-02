@@ -81,6 +81,23 @@ class DashboardPage:
             "[/ARCHIVO ADJUNTADO]"
         )
 
+    @staticmethod
+    def _build_report_context(uploaded_file) -> str:
+        """Convierte el reporte del Inspector en contexto para el Wrangler."""
+        if uploaded_file is None:
+            return ""
+
+        name = uploaded_file.name
+        data = uploaded_file.getvalue()
+        report_text = data.decode("utf-8", errors="replace")
+
+        return (
+            "\n\n[REPORTE DEL DATA INSPECTOR ADJUNTADO POR EL USUARIO]\n"
+            f"Archivo: {name}\n\n"
+            f"{report_text[:50000]}\n"
+            "[/REPORTE DEL DATA INSPECTOR]"
+        )
+
     def __init__(self):
         self.agent_manager = AgentManager()
 
@@ -145,7 +162,10 @@ Operador Responsable: {sidebar_data['operator_input'] if sidebar_data['operator_
                     f"{uploaded_file.size}"
                 )
                 if st.session_state.get("attached_dataset_key") != attachment_key:
-                    message_content += self._build_dataset_context(uploaded_file)
+                    if active_agent.id == "wrangler":
+                        message_content += self._build_report_context(uploaded_file)
+                    else:
+                        message_content += self._build_dataset_context(uploaded_file)
                     st.session_state["attached_dataset_key"] = attachment_key
 
             st.session_state.messages.append({"role": "user", "content": message_content})
