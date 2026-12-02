@@ -102,7 +102,7 @@ La pantalla de inicio solicita usuario y contraseña. Estas credenciales están 
 |---|---|
 | `administrador` | `administrador123` |
 | `gmorales` | `gmorales123` |
-| `lprado` | `lpardo123` |
+| `lprado` | `lprado123` |
 
 Las credenciales están escritas en `auth/authenticator.py`. Este mecanismo corresponde al MVP y debe reemplazarse por autenticación segura antes de un despliegue en producción.
 

@@ -13,7 +13,7 @@ class UserAuthenticator:
     DEFAULT_USERS = {
         "administrador": "administrador123",
         "gmorales": "gmorales123",
-        "lprado": "lpardo123"
+        "lprado": "lprado123"
     }
 
     def __init__(self):
