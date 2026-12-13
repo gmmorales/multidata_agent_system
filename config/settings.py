@@ -24,3 +24,34 @@ class AppConfig:
     APP_TITLE: str = "MDAS - Multi-Data Agent System"
     APP_ICON: str = "🤖"
     PAGE_LAYOUT: str = "wide"
+
+    # Esquema del flujo operativo del ecosistema (para visualización en la UI)
+    WORKFLOW_FLOW: str = """  [ ENTRADA: Solicitud de Proyecto / Cliente ]
+                        │
+                        ▼
+           ┌────────────────────────┐
+           │ data-scaffolder-agent  │ ──► Genera directorio físico y entorno (.venv)
+           └────────────────────────┘
+                        │
+                        ▼  (Colocación de dataset crudo en data/raw/)
+           ┌────────────────────────┐
+           │  data-inspector-agent  │ ──► Audita sanidad, tipos y anomalías
+           └────────────────────────┘
+                        │
+                        ▼  (Informe de sanidad aprobado)
+           ┌────────────────────────┐
+           │   data-wrangler-agent  │ ──► Limpia, transforma y guarda en data/processed/
+           └────────────────────────┘
+                        │
+                        ▼
+           ┌────────────────────────┐
+           │  data-explorer-agent   │ ──► Análisis exploratorio (EDA) e insights clave
+           └────────────────────────┘
+                        │
+                        ▼
+           ┌────────────────────────┐
+           │   data-modeler-agent   │ ──► Entrenamiento, evaluación y algoritmos
+           └────────────────────────┘
+                        │
+                        ▼
+  [ SALIDA: Entregables Analíticos y Modelos en Producción ]"""

@@ -5,6 +5,7 @@ Componente de barra lateral para selección de agente y parámetros.
 
 import streamlit as st
 from core.agent_manager import AgentManager
+from ui.components.workflow_modal import render_workflow
 
 
 class SidebarComponent:
@@ -19,6 +20,12 @@ class SidebarComponent:
         st.sidebar.caption(f"👤 Usuario: **{user}**")
         if st.sidebar.button("🚪 Cerrar Sesión", use_container_width=True):
             authenticator.logout()
+
+        st.sidebar.markdown("---")
+
+        # Botón para visualizar el flujo de trabajo del ecosistema (disponible siempre)
+        if st.sidebar.button("🧭 Ver Flujo de Trabajo", use_container_width=True, type="secondary"):
+            render_workflow()
 
         st.sidebar.markdown("---")
 
@@ -38,7 +45,38 @@ class SidebarComponent:
 
         st.sidebar.markdown("---")
 
-        # 2. Parámetros específicos para la ejecución
+        # 2. Carga opcional de insumos
+        uploaded_file = None
+        if active_agent.id == "inspector":
+            uploaded_file = st.sidebar.file_uploader(
+                "Subir dataset",
+                type=["csv", "json", "txt", "xlsx", "xls", "parquet"],
+                help="El archivo se adjunta al siguiente mensaje enviado al agente.",
+                key=f"dataset_{selected_agent_id}",
+            )
+        elif active_agent.id == "wrangler":
+            uploaded_file = st.sidebar.file_uploader(
+                "Subir reporte del Inspector",
+                type=["md", "markdown", "txt"],
+                help="Carga el reporte generado por el Data Inspector Agent.",
+                key=f"inspector_report_{selected_agent_id}",
+            )
+        elif active_agent.id == "explorer":
+            uploaded_file = st.sidebar.file_uploader(
+                "Subir dataset limpio",
+                type=["csv", "json", "txt", "xlsx", "xls", "parquet"],
+                help="El dataset limpio se adjunta al siguiente mensaje enviado al agente.",
+                key=f"dataset_clean_{selected_agent_id}",
+            )
+
+        if uploaded_file is not None:
+            st.sidebar.caption(
+                f"📎 {uploaded_file.name} ({uploaded_file.size / 1024:.1f} KB)"
+            )
+
+        st.sidebar.markdown("---")
+
+        # 3. Parámetros específicos para la ejecución
         so_selected = "Windows"
         customer_input = ""
         operator_input = ""
@@ -53,6 +91,7 @@ class SidebarComponent:
 
         return {
             "active_agent": active_agent,
+            "uploaded_file": uploaded_file,
             "so_selected": so_selected,
             "customer_input": customer_input,
             "operator_input": operator_input,

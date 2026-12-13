@@ -3,6 +3,9 @@ ui/dashboard_page.py
 Vista principal del panel de agentes y chat interactivo.
 """
 
+import io
+
+import pandas as pd
 import streamlit as st
 from core.agent_manager import AgentManager
 from core.gemini_service import GeminiService
@@ -13,6 +16,87 @@ from ui.components.tabs_renderer import TabsRenderer
 
 class DashboardPage:
     """Renderiza el panel de trabajo principal."""
+
+    @staticmethod
+    def _build_dataset_context(uploaded_file) -> str:
+        """Convierte un dataset adjunto en contexto compacto para el agente."""
+        if uploaded_file is None:
+            return ""
+
+        name = uploaded_file.name
+        extension = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        data = uploaded_file.getvalue()
+
+        try:
+            if extension == "csv":
+                try:
+                    dataframe = pd.read_csv(io.BytesIO(data), sep=None, engine="python")
+                except Exception:
+                    dataframe = pd.read_csv(io.BytesIO(data), encoding="latin-1")
+                preview = dataframe.head(20).to_csv(index=False)
+                details = (
+                    f"Filas: {len(dataframe)}\n"
+                    f"Columnas: {len(dataframe.columns)}\n"
+                    f"Tipos: {dataframe.dtypes.astype(str).to_dict()}\n"
+                    "Vista previa (20 primeras filas):\n" + preview
+                )
+            elif extension == "xlsx" or extension == "xls":
+                dataframe = pd.read_excel(io.BytesIO(data))
+                preview = dataframe.head(20).to_csv(index=False)
+                details = (
+                    f"Filas: {len(dataframe)}\n"
+                    f"Columnas: {len(dataframe.columns)}\n"
+                    f"Tipos: {dataframe.dtypes.astype(str).to_dict()}\n"
+                    "Vista previa (20 primeras filas):\n" + preview
+                )
+            elif extension == "json":
+                dataframe = pd.read_json(io.BytesIO(data))
+                preview = dataframe.head(20).to_json(orient="records", force_ascii=False)
+                details = (
+                    f"Filas: {len(dataframe)}\n"
+                    f"Columnas: {len(dataframe.columns)}\n"
+                    f"Tipos: {dataframe.dtypes.astype(str).to_dict()}\n"
+                    "Vista previa (20 primeros registros):\n" + preview
+                )
+            elif extension == "parquet":
+                dataframe = pd.read_parquet(io.BytesIO(data))
+                preview = dataframe.head(20).to_csv(index=False)
+                details = (
+                    f"Filas: {len(dataframe)}\n"
+                    f"Columnas: {len(dataframe.columns)}\n"
+                    f"Tipos: {dataframe.dtypes.astype(str).to_dict()}\n"
+                    "Vista previa (20 primeras filas):\n" + preview
+                )
+            else:
+                text = data.decode("utf-8", errors="replace")
+                details = "Vista previa del archivo:\n" + text[:10000]
+        except Exception as error:
+            details = f"No fue posible estructurar el archivo: {error}"
+
+        return (
+            "\n\n[ARCHIVO ADJUNTADO POR EL USUARIO]\n"
+            f"Archivo físico identificado: {name}\n"
+            f"Tamaño: {len(data)} bytes\n"
+            f"{details}\n"
+            "[/ARCHIVO ADJUNTADO]"
+        )
+
+    @staticmethod
+    def _build_report_context(uploaded_file) -> str:
+        """Convierte el reporte del Inspector en contexto para el Wrangler."""
+        if uploaded_file is None:
+            return ""
+
+        name = uploaded_file.name
+        data = uploaded_file.getvalue()
+        report_text = data.decode("utf-8", errors="replace")
+
+        return (
+            "\n\n[REPORTE DEL DATA INSPECTOR ADJUNTADO POR EL USUARIO]\n"
+            f"Archivo: {name}\n\n"
+            f"{report_text[:50000]}\n"
+            "[/REPORTE DEL DATA INSPECTOR]"
+        )
 
     def __init__(self):
         self.agent_manager = AgentManager()
@@ -40,7 +124,7 @@ class DashboardPage:
                 if msg["role"] == "assistant":
                     bloques = OutputParser.parse_markdown_blocks(msg["content"])
                     if len(bloques) >= 3:
-                        TabsRenderer.render_scaffold_output(bloques, sidebar_data["so_selected"])
+                        TabsRenderer.render_agent_output(active_agent.id, bloques, sidebar_data["so_selected"])
                     else:
                         st.markdown(msg["content"])
                 else:
@@ -69,7 +153,22 @@ Operador Responsable: {sidebar_data['operator_input'] if sidebar_data['operator_
 
         # 6. Entrada del Chat Estándar
         if user_prompt := st.chat_input(f"Consulta a {active_agent.name}..."):
-            st.session_state.messages.append({"role": "user", "content": user_prompt})
+            message_content = user_prompt
+            uploaded_file = sidebar_data["uploaded_file"]
+
+            if uploaded_file is not None:
+                attachment_key = (
+                    f"{active_agent.id}:{uploaded_file.name}:"
+                    f"{uploaded_file.size}"
+                )
+                if st.session_state.get("attached_dataset_key") != attachment_key:
+                    if active_agent.id == "wrangler":
+                        message_content += self._build_report_context(uploaded_file)
+                    else:
+                        message_content += self._build_dataset_context(uploaded_file)
+                    st.session_state["attached_dataset_key"] = attachment_key
+
+            st.session_state.messages.append({"role": "user", "content": message_content})
 
             with st.spinner("Procesando..."):
                 try:
